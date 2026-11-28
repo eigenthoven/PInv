@@ -1,5 +1,3 @@
-import 20.11.2026.txt
-import 20.11.2026.tris.txt
 import matplotlib.pyplot as plt
 import numpy as np
 import solver_array
