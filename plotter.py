@@ -42,3 +42,16 @@ solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, pro
 
 # Crear animación
 
+# Extract the inner-wall surface temperature over all time steps (shape: (it + 1,))
+t_inner = solver[:, -1]
+
+# Ensure both arrays share the exact same time length (it + 1)
+plt.plot(t_inner, label="Inner-Wall Surface Temp (T[-1])")
+plt.plot(experimental_specific, label="Reference / Other Array", linestyle="--")
+
+plt.xlabel("Time Step (it)")
+plt.ylabel("Temperature")
+plt.title("Inner-Wall Temperature vs. Reference Array")
+plt.legend()
+plt.grid(True)
+plt.show()
