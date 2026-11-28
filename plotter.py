@@ -44,8 +44,8 @@ solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, pro
 
 t_inner = solver[:, -1]
 
-plt.plot(t_inner, label="Inner-Wall Surface Temp (T[-1])")
-plt.plot(experimental_specific, label="Reference / Other Array", linestyle="--")
+plt.plot(t_inner, label="Temperatura del interior (T[-1])")
+plt.plot(experimental_specific, label="Experimental", linestyle="--")
 
 plt.xlabel("Tiempo")
 plt.ylabel("Temperatura (ºC)")
