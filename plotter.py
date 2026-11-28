@@ -40,18 +40,16 @@ dn = math.sqrt((alpha * dt) / 0.25)
 intervalo_tiempo = float(input("Introducir intervalo de tiempo (en segundos) empleado en el experimento: "))
 solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, profundidad/3, k, k, k, c, c, c, rho, rho, rho, h_ext, h_int, t_ext, t_int, it)
 
-# Crear animación
+# Crear grafica (comparación)
 
-# Extract the inner-wall surface temperature over all time steps (shape: (it + 1,))
 t_inner = solver[:, -1]
 
-# Ensure both arrays share the exact same time length (it + 1)
 plt.plot(t_inner, label="Inner-Wall Surface Temp (T[-1])")
 plt.plot(experimental_specific, label="Reference / Other Array", linestyle="--")
 
-plt.xlabel("Time Step (it)")
-plt.ylabel("Temperature")
-plt.title("Inner-Wall Temperature vs. Reference Array")
+plt.xlabel("Tiempo")
+plt.ylabel("Temperatura (ºC)")
+plt.title("Simulacion vs. Experimento")
 plt.legend()
 plt.grid(True)
 plt.show()
