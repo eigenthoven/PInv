@@ -1,6 +1,4 @@
 import numpy as np
-import matplotlib
-import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 
 def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_int, it):
@@ -69,68 +67,6 @@ def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k
 
         history.append(T.copy())
 
+        # Devolver history
 
-    # Animación de la evolución térmica
-
-    history = np.array(history)
-
-    y = np.linspace(0, profundidad, N)
-
-    fig, ax = plt.subplots(figsize=(10, 6))
-
-    line, = ax.plot(
-        y,
-        history[0]
-    )
-
-    # Representación de las interfaces entre capas
-
-    ax.axvline(
-        profundidad_1,
-        linestyle="--",
-        linewidth=2
-    )
-
-    ax.axvline(
-        profundidad_1 + profundidad_2,
-        linestyle="--",
-        linewidth=2
-    )
-
-    ax.set_xlabel("Profundidad (m)")
-    ax.set_ylabel("Temperatura (K)")
-
-    ax.set_title(
-        "Evolución térmica en pared multicapa"
-    )
-
-    ax.set_xlim(
-        0,
-        profundidad
-    )
-
-    ax.set_ylim(
-        np.min(history),
-        np.max(history)
-    )
-
-    def update(frame):
-
-        line.set_ydata(history[frame])
-
-        ax.set_title(
-            f"Evolución térmica en pared multicapa | "
-            f"t = {frame * dt:.2f} s"
-        )
-
-        return [line]
-
-    ani = FuncAnimation(
-        fig,
-        update,
-        frames=len(history),
-        interval=40,
-        blit=False
-    )
-
-    plt.show()
+    return np.asarray(history)
