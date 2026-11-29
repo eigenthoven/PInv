@@ -23,8 +23,6 @@ def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k
     # Creación de la malla de cálculo
 
     T = np.full(N, t_int)
-    T[0] = t_ext
-    T[-1] = t_int
 
     # Creación del historial de temperaturas
 

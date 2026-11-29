@@ -25,7 +25,8 @@ with open(input("Introducir nombre de archivo de experimento: "), "r", encoding=
         if cleaned:
             experimental.append([float(x) for x in cleaned.split()])
 
-t_int = experimental[0][n_sensor]
+t_initial = experimental[0][n_sensor]
+t_int = 22.0
 experimental_specific = []
 for i in experimental:
     experimental_specific.append(i[n_sensor])
@@ -37,7 +38,7 @@ it = len(experimental) - 1
 alpha = k/(c * rho) 
 dn = math.sqrt((alpha * dt) / 0.278)
 
-solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, profundidad/3, k, k, k, c, c, c, rho, rho, rho, h_ext, h_int, t_ext, t_int, it)
+solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, profundidad/3, k, k, k, c, c, c, rho, rho, rho, h_ext, h_int, t_ext, t_int, t_initial, it)
 
 # Crear grafica (comparación)
 
