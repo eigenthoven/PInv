@@ -1,70 +1,145 @@
+
 import numpy as np
-from matplotlib.animation import FuncAnimation
 
-def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_int, t_initial, it):
 
-    # Cálculo de parámetros secundarios y condiciones de estabilidad
+def resolver_termica(
+    dn, dt,
+    profundidad_1, profundidad_2, profundidad_3,
+    k_1, k_2, k_3,
+    c_1, c_2, c_3,
+    rho_1, rho_2, rho_3,
+    h_ext, h_int,
+    t_ext, t_air_initial,
+    V_int, A_int,
+    rho_air, c_air,
+    it
+):
+
+    # Comprobación de parámetros
+
+    if V_int <= 0 or A_int <= 0:
+        raise ValueError("El volumen y el área deben ser positivos.")
+
+    if rho_air <= 0 or c_air <= 0:
+        raise ValueError("Las propiedades del aire deben ser positivas.")
+
+    # Propiedades térmicas
 
     alpha_1 = k_1 / (c_1 * rho_1)
     alpha_2 = k_2 / (c_2 * rho_2)
     alpha_3 = k_3 / (c_3 * rho_3)
-    profundidad = profundidad_1 + profundidad_2 + profundidad_3
-    N = int(profundidad / dn) + 1
-    r_1 = (dt * alpha_1) / dn**2
-    r_2 = (dt * alpha_2) / dn**2
-    r_3 = (dt * alpha_3) / dn**2
 
-    # Comprobación de estabilidad del método FTCS
+    profundidad = profundidad_1 + profundidad_2 + profundidad_3
+
+    N = int(profundidad / dn) + 1
+
+    # Se utiliza el espaciado real de la malla
+
+    dx = profundidad / (N - 1)
+
+    r_1 = dt * alpha_1 / dx**2
+    r_2 = dt * alpha_2 / dx**2
+    r_3 = dt * alpha_3 / dx**2
+
+    # Comprobación de estabilidad FTCS
 
     if max(r_1, r_2, r_3) >= 0.5:
-        print("El método FTCS no es estable.")
-        return
+        raise ValueError("El método FTCS no es estable.")
 
-    # Creación de la malla de cálculo
+    # Comprobación del paso temporal del aire
 
-    T = np.full(N, t_initial)
+    beta = dt * h_int * A_int / (rho_air * c_air * V_int)
 
-    # Creación del historial de temperaturas
+    if beta >= 1:
+        raise ValueError(
+            "El paso temporal es demasiado grande para "
+            "la actualización explícita del aire."
+        )
+
+    # Temperaturas iniciales
+
+    T = np.full(N, t_air_initial, dtype=float)
+    t_air = t_air_initial
 
     history = [T.copy()]
+    air_history = [t_air]
 
-    # Resolución de la evolución térmica
+    # Posiciones de las interfaces
+
+    interfaz_1 = profundidad_1 / dx
+    interfaz_2 = (profundidad_1 + profundidad_2) / dx
+
+    # Evolución temporal
 
     for _ in range(it):
+
         T_new = T.copy()
 
-        # Convección en fronteras según Ley de Enfriamiento de Newton y Condición de Robin
+        # Condición de Robin exterior
 
-        T_new[0] = ((k_1 / dn) * T[1] + h_ext * t_ext) / (k_1 / dn + h_ext)
-        T_new[-1] = ((k_3 / dn) * T[-2] + h_int * t_int) / (k_3 / dn + h_int)
+        T_new[0] = (
+            (k_1 / dx) * T[1] + h_ext * t_ext
+        ) / (k_1 / dx + h_ext)
 
-        # Conducción en las capas interiores según la ecuación de calor y FTCS
+        # Condición de Robin interior:
+        # utiliza la temperatura actual del aire
+
+        T_new[-1] = (
+            (k_3 / dx) * T[-2] + h_int * t_air
+        ) / (k_3 / dx + h_int)
+
+        # Conducción en las capas
 
         for j in range(1, N - 1):
 
-            if j < profundidad_1 / dn + 1:
-                T_new[j] = r_1 * (T[j + 1] - 2 * T[j] + T[j - 1]) + T[j]
+            if j < interfaz_1:
+                T_new[j] = (
+                    T[j] + r_1 * (
+                        T[j + 1] - 2 * T[j] + T[j - 1]
+                    )
+                )
 
-            elif j == profundidad_1 / dn + 1:
-                T_new[j] = (k_1 * T[j - 1] + k_2 * T[j + 1]) / (k_1 + k_2)
+            elif j == round(interfaz_1):
+                T_new[j] = (
+                    k_1 * T[j - 1] + k_2 * T[j + 1]
+                ) / (k_1 + k_2)
 
-            elif j < profundidad_1 / dn + profundidad_2 / dn + 1:
-                T_new[j] = r_2 * (T[j + 1] - 2 * T[j] + T[j - 1]) + T[j]
+            elif j < interfaz_2:
+                T_new[j] = (
+                    T[j] + r_2 * (
+                        T[j + 1] - 2 * T[j] + T[j - 1]
+                    )
+                )
 
-            elif j == profundidad_1 / dn + profundidad_2 / dn + 1:
-                T_new[j] = (k_2 * T[j - 1] + k_3 * T[j + 1]) / (k_2 + k_3)
+            elif j == round(interfaz_2):
+                T_new[j] = (
+                    k_2 * T[j - 1] + k_3 * T[j + 1]
+                ) / (k_2 + k_3)
 
             else:
-                T_new[j] = r_3 * (T[j + 1] - 2 * T[j] + T[j - 1]) + T[j]
+                T_new[j] = (
+                    T[j] + r_3 * (
+                        T[j + 1] - 2 * T[j] + T[j - 1]
+                    )
+                )
 
-        # Actualización de malla
+        # Balance energético del aire interior.
+        # El flujo hacia el aire se calcula mediante
+        # la temperatura de la superficie interior.
+
+        q_int = h_int * A_int * (T_new[-1] - t_air)
+
+        t_air_new = (
+            t_air
+            + dt * q_int / (rho_air * c_air * V_int)
+        )
+
+        # Actualización
 
         T = T_new
-
-        # Actualización del historial de temperaturas
+        t_air = t_air_new
 
         history.append(T.copy())
+        air_history.append(t_air)
 
-        # Devolver history
-
-    return np.asarray(history)
+    return np.asarray(history), np.asarray(air_history)

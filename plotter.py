@@ -1,55 +1,105 @@
+
 import matplotlib.pyplot as plt
 import numpy as np
 import solver_array
 import math
 
-# Preguuntar al usuario la introducción de los datos experimentales necesarios
+# Introducción de los datos
 
-n_sensor = int(input("Número de sensor (1-7): "))
-dt = float(input("Intervalo de tiempo (en segundos) empleado en el experimento: "))
-profundidad = float(input("Profundidad de la capa (en metros): "))
-k = float(input("Conductividad térmica de la capa (en W/mK): "))
-c = float(input("Calor específico de la capa (en J/kgK): "))
-rho = float(input("Densidad de la capa (en kg/m3): "))
-h_ext = float(input("Coeficiente de transferencia de calor externo (en W/m2K): "))
-h_int = float(input("Coeficiente de transferencia de calor interno (en W/m2K): "))
-t_ext = float(input("Temperatura externa (en °C): "))
+n_sensor = int(input("Número de sensor (1-8): "))
 
-# Trasladar los datos del experimento (formato .txt) a experimental 
+if not 1 <= n_sensor <= 8:
+    raise ValueError("El número de sensor debe estar entre 1 y 8.")
+
+dt = float(input("Intervalo de tiempo del experimento (s): "))
+profundidad = float(input("Profundidad total de la pared (m): "))
+
+k = float(input("Conductividad térmica (W/mK): "))
+c = float(input("Calor específico (J/kgK): "))
+rho = float(input("Densidad (kg/m3): "))
+
+h_ext = float(input("Coeficiente de convección exterior (W/m2K): "))
+h_int = float(input("Coeficiente de convección interior (W/m2K): "))
+
+t_ext = float(input("Temperatura exterior (°C): "))
+
+V_int = float(input("Volumen interior del prisma (m3): "))
+A_int = float(input("Superficie interior total del prisma (m2): "))
+
+rho_air = 1.2
+c_air = 1005
+
+# Lectura de los datos experimentales
 
 experimental = []
 
-with open(input("Introducir nombre de archivo de experimento: "), "r", encoding="utf-8") as r:
+archivo = input("Introducir nombre de archivo de experimento: ")
+
+with open(archivo, "r", encoding="utf-8") as r:
     for row in r:
         cleaned = row.strip()
         if cleaned:
             experimental.append([float(x) for x in cleaned.split()])
 
-t_initial = experimental[0][n_sensor]
-t_int = float(input("Temperatura interna (en °C): "))
-experimental_specific = []
-for i in experimental:
-    experimental_specific.append(i[n_sensor])
+if not experimental:
+    raise ValueError("El archivo experimental está vacío.")
+
+# Temperatura inicial aproximada del aire:
+# se utiliza la primera lectura del sensor seleccionado.
+# Es una aproximación, ya que el sensor mide la pared.
+
+t_air_initial = experimental[0][n_sensor]
+
+experimental_specific = [fila[n_sensor] for fila in experimental]
 
 it = len(experimental) - 1
 
-# Estabilidad de Von Neumann
+# Cálculo del paso espacial
 
-alpha = k/(c * rho) 
+alpha = k / (c * rho)
 dn = math.sqrt((alpha * dt) / 0.278)
 
-solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, profundidad/3, k, k, k, c, c, c, rho, rho, rho, h_ext, h_int, t_ext, t_int, t_initial, it)
+# Resolución del modelo
 
-# Crear grafica (comparación)
+wall_history, air_history = solver_array.resolver_termica(
+    dn, dt,
+    profundidad / 3, profundidad / 3, profundidad / 3,
+    k, k, k,
+    c, c, c,
+    rho, rho, rho,
+    h_ext, h_int,
+    t_ext, t_air_initial,
+    V_int, A_int,
+    rho_air, c_air,
+    it
+)
 
-t_inner = solver[:, -1]
+# Temperatura de la superficie interior de la pared
 
-plt.plot(t_inner, label="Temperatura del interior (T[-1])")
-plt.plot(experimental_specific, label="Experimental", linestyle="--")
+t_inner = wall_history[:, -1]
 
-plt.xlabel("Tiempo")
-plt.ylabel("Temperatura (ºC)")
-plt.title("Simulacion vs. Experimento")
+# Gráfica de comparación de temperaturas de pared
+
+plt.figure()
+plt.plot(t_inner, label="Modelo: superficie interior de la pared")
+plt.plot(experimental_specific, label="Experimento: sensor seleccionado",
+         linestyle="--")
+
+plt.xlabel("Tiempo (pasos)")
+plt.ylabel("Temperatura (°C)")
+plt.title("Comparación entre simulación y experimento")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# Evolución de la temperatura del aire calculada
+
+plt.figure()
+plt.plot(air_history, label="Temperatura del aire (modelo)")
+
+plt.xlabel("Tiempo (pasos)")
+plt.ylabel("Temperatura (°C)")
+plt.title("Evolución de la temperatura del aire interior")
 plt.legend()
 plt.grid(True)
 plt.show()
