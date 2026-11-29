@@ -35,9 +35,8 @@ it = len(experimental) - 1
 # Estabilidad de Von Neumann
 
 alpha = k/(c * rho) 
-dn = math.sqrt((alpha * dt) / 0.25)
+dn = math.sqrt((alpha * dt) / 0.278)
 
-intervalo_tiempo = float(input("Introducir intervalo de tiempo (en segundos) empleado en el experimento: "))
 solver = solver_array.resolver_termica(dn, dt, profundidad/3, profundidad/3, profundidad/3, k, k, k, c, c, c, rho, rho, rho, h_ext, h_int, t_ext, t_int, it)
 
 # Crear grafica (comparación)
