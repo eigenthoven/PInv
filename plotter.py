@@ -26,7 +26,7 @@ with open(input("Introducir nombre de archivo de experimento: "), "r", encoding=
             experimental.append([float(x) for x in cleaned.split()])
 
 t_initial = experimental[0][n_sensor]
-t_int = 22.0
+t_int = float(input: "Temperatura interna: ")
 experimental_specific = []
 for i in experimental:
     experimental_specific.append(i[n_sensor])
