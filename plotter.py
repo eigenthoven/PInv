@@ -65,38 +65,36 @@ pared_historial, aire_historial = solver_array.resolver_termica(
 
 t_inner = pared_historial[:, -1]
 
-# Gráfica de comparación de temperaturas de pared
-
-plt.figure()
-plt.plot(t_inner, label="Modelo: superficie interior de la pared")
-plt.plot(experimental_specific, label="Experimento: sensor seleccionado",
-         linestyle="--")
-
-plt.xlabel("Tiempo (pasos)")
-plt.ylabel("Temperatura (°C)")
-plt.title("Comparación entre simulación y experimento")
-plt.legend()
-plt.grid(True)
-plt.show()
-
-# Evolución de la temperatura del aire calculada
-
-plt.figure()
-plt.plot(aire_historial, label="Temperatura del aire (modelo)")
-
-plt.xlabel("Tiempo (pasos)")
-plt.ylabel("Temperatura (°C)")
-plt.title("Evolución de la temperatura del aire interior")
-plt.legend()
-plt.grid(True)
-
 funcion = input("Abrir la gráfica o calcular RMSE? (g/r): ")
-if function != "g" and function != "r":
+if funcion != "g" and funcion != "r":
     print("Opción no válida.")
     exit()
 else:
-    if function == "g":
-        plt.show
+    if funcion == "g":
+        # Gráfica de comparación de temperaturas de pared
+        plt.figure()
+        plt.plot(t_inner, label="Modelo: superficie interior de la pared")
+        plt.plot(experimental_specific, label="Experimento: sensor seleccionado",
+                linestyle="--")
+
+        plt.xlabel("Tiempo (pasos)")
+        plt.ylabel("Temperatura (°C)")
+        plt.title("Comparación entre simulación y experimento")
+        plt.legend()
+        plt.grid(True)
+        plt.show()
+
+        # Evolución de la temperatura del aire calculada
+
+        plt.figure()
+        plt.plot(aire_historial, label="Temperatura del aire (modelo)")
+
+        plt.xlabel("Tiempo (pasos)")
+        plt.ylabel("Temperatura (°C)")
+        plt.title("Evolución de la temperatura del aire interior")
+        plt.legend()
+        plt.grid(True)
+        plt.show()
     else:
         rmse = np.sqrt((np.array(experimental_specific) - np.array(t_inner)) ** 2).mean()
         print(f"RMSE: {rmse:.4f} °C")
