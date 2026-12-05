@@ -4,32 +4,24 @@ import numpy as np
 import solver_array
 import math
 
-# Introducción de los datos
+# Recopilación de datos del usuario
 
 n_sensor = int(input("Número de sensor (1-8): "))
-
-if not 1 <= n_sensor <= 8:
-    raise ValueError("El número de sensor debe estar entre 1 y 8.")
-
 dt = float(input("Intervalo de tiempo del experimento (s): "))
 profundidad = float(input("Profundidad total de la pared (m): "))
-
 k = float(input("Conductividad térmica (W/mK): "))
 c = float(input("Calor específico (J/kgK): "))
 rho = float(input("Densidad (kg/m3): "))
-
 h_ext = float(input("Coeficiente de convección exterior (W/m2K): "))
 h_int = float(input("Coeficiente de convección interior (W/m2K): "))
-
 t_ext = float(input("Temperatura exterior (°C): "))
-
 V_int = float(input("Volumen interior del prisma (m3): "))
 A_int = float(input("Superficie interior total del prisma (m2): "))
 
 rho_air = 1.2
 c_air = 1005
 
-# Lectura de los datos experimentales
+# Se leen los datos experimentales
 
 experimental = []
 
@@ -61,7 +53,7 @@ dn = math.sqrt((alpha * dt) / 0.278)
 
 # Resolución del modelo
 
-wall_history, air_history = solver_array.resolver_termica(
+pared_historial, aire_historial = solver_array.resolver_termica(
     dn, dt,
     profundidad / 3, profundidad / 3, profundidad / 3,
     k, k, k,
@@ -76,7 +68,7 @@ wall_history, air_history = solver_array.resolver_termica(
 
 # Temperatura de la superficie interior de la pared
 
-t_inner = wall_history[:, -1]
+t_inner = pared_historial[:, -1]
 
 # Gráfica de comparación de temperaturas de pared
 
@@ -95,7 +87,7 @@ plt.show()
 # Evolución de la temperatura del aire calculada
 
 plt.figure()
-plt.plot(air_history, label="Temperatura del aire (modelo)")
+plt.plot(aire_historial, label="Temperatura del aire (modelo)")
 
 plt.xlabel("Tiempo (pasos)")
 plt.ylabel("Temperatura (°C)")
