@@ -42,6 +42,9 @@ t_ext = float(input("Temperatura del entorno (en Kelvin): "))
 t_int = float(input("Temperatura de la capa interna (en Kelvin): "))
 tct = float(input("Tiempo de comfort térmico"))
 rango_temp = float(input("Rango de variación para temperatura de comfort (mínimo 1 grado): "))
+if h_ext <= 0 or h_int <= 0:
+    print("Los coeficientes de convección deben ser positivos.")
+    exit()
 if rango_temp < 1:
     print("El rango de variación debe ser de al menos 1 grado.")
     exit()
@@ -105,7 +108,12 @@ for i in interna:
 
             # Llamada al solver y determinación de cumplimiento con el tct
 
-            if solver_boolean.resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_int, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp):
+            try:
+                cumple = solver_boolean.resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_int, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp)
+            except (ValueError, ZeroDivisionError):
+                cumple = False
+
+            if cumple:
                 comb_cumplen.append((e, m, i))
 
 # Llamar a optimizador.py
