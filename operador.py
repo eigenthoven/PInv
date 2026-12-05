@@ -45,16 +45,33 @@ rango_temp = float(input("Rango de variación para temperatura de comfort (míni
 if rango_temp < 1:
     print("El rango de variación debe ser de al menos 1 grado.")
     exit()
+if tct <= 0:
+    print("El tiempo de comfort térmico debe ser positivo.")
+    exit()
 profundidad_1 = float(input("Profundidad de la capa externa (en metros): "))
 profundidad_2 = float(input("Profundidad de la capa media (en metros): "))
 profundidad_3 = float(input("Profundidad de la capa interna (en metros): "))
+if profundidad_1 <= 0 or profundidad_2 <= 0 or profundidad_3 <= 0:
+    print("Las profundidades de las capas deben ser positivas.")
+    exit()
 rho_air = 1.2
 c_air = 1005
 longitud = float(input("Longitud de la estructura (en metros): "))
 altura = float(input("Altura de la estructura (en metros): "))
 anchura = float(input("Anchura de la estructura (en metros): "))
-V_int = (longitud - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (altura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (anchura - 2*(profundidad_1 + profundidad_2 + profundidad_3))
-A_int = 2 * ((longitud - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (altura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) + (longitud - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (anchura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) + (altura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (anchura - 2*(profundidad_1 + profundidad_2 + profundidad_3)))
+espesor_total = profundidad_1 + profundidad_2 + profundidad_3
+longitud_interior = longitud - 2 * espesor_total
+altura_interior = altura - 2 * espesor_total
+anchura_interior = anchura - 2 * espesor_total
+if longitud_interior <= 0 or altura_interior <= 0 or anchura_interior <= 0:
+    print("Las dimensiones interiores deben ser positivas.")
+    exit()
+V_int = longitud_interior * altura_interior * anchura_interior
+A_int = 2 * (
+    longitud_interior * altura_interior
+    + longitud_interior * anchura_interior
+    + altura_interior * anchura_interior
+)
 t_air_initial = float(input("Temperatura inicial del aire (en Kelvin): "))
 
 # Cálculo de los coeficientes convectivos
@@ -88,7 +105,7 @@ for i in interna:
 
             # Llamada al solver y determinación de cumplimiento con el tct
 
-            if solver_boolean.resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp):
+            if solver_boolean.resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_int, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp):
                 comb_cumplen.append((e, m, i))
 
 # Llamar a optimizador.py

@@ -1,8 +1,15 @@
 def optimizar(comb_cumplen, profundidad_1, profundidad_2, profundidad_3):
 
+    if not comb_cumplen:
+        print("No hay combinaciones que cumplan las condiciones de confort térmico.")
+        return
+
     # Determinación de ponderación de criterios (peso y precio)
 
     peso_pond = float(input("Introducir el peso de la variable 'peso' (entre 0 y 1); el peso de la variable 'precio' se calcula a partir de este valor: "))
+    if peso_pond < 0 or peso_pond > 1:
+        print("El peso debe estar entre 0 y 1.")
+        return
     precio_pond = 1 - peso_pond
 
     # Determinación de mejores combinaciones por precio y por peso
@@ -18,9 +25,9 @@ def optimizar(comb_cumplen, profundidad_1, profundidad_2, profundidad_3):
         peso = masa_e + masa_m + masa_i
 
         precio = (
-            masa_e * float(e['precio']) +
-            masa_m * float(m['precio']) +
-            masa_i * float(i['precio'])
+            masa_e * float(e['Costo']) +
+            masa_m * float(m['Costo']) +
+            masa_i * float(i['Costo'])
         )
 
         comb_metricas.append((e, m, i, precio, peso))
@@ -28,12 +35,16 @@ def optimizar(comb_cumplen, profundidad_1, profundidad_2, profundidad_3):
     # Orden por precio
 
     comb_precio = sorted(comb_metricas, key=lambda x: x[3])
-    print("Primera mejor combinación por precio: ", comb_precio[0], "\n Segunda mejor combinación por precio: ", comb_precio[1], "\n Tercera mejor combinación por precio: " , comb_precio[2])
+    print("Mejores combinaciones por precio:")
+    for posicion, combinacion in enumerate(comb_precio[:3], start=1):
+        print(posicion, combinacion)
 
     # Orden por peso
 
     comb_peso = sorted(comb_metricas, key=lambda x: x[4])
-    print("Primera mejor combinación por peso: ", comb_peso[0], "\n Segunda mejor combinación por peso: ", comb_peso[1], "\n Tercera mejor combinación por peso: " , comb_peso[2])
+    print("Mejores combinaciones por peso:")
+    for posicion, combinacion in enumerate(comb_peso[:3], start=1):
+        print(posicion, combinacion)
 
     # Normalización y cálculo de puntuación ponderada
 
@@ -51,4 +62,6 @@ def optimizar(comb_cumplen, profundidad_1, profundidad_2, profundidad_3):
 
     comb_optimas = sorted(comb_optimas, key=lambda x: x[5])
 
-    print("Primera mejor combinación global: ", comb_optimas[0], "\n Segunda mejor combinación global: ", comb_optimas[1], "\n Tercera mejor combinación global: ", comb_optimas[2])
+    print("Mejores combinaciones globales:")
+    for posicion, combinacion in enumerate(comb_optimas[:3], start=1):
+        print(posicion, combinacion)

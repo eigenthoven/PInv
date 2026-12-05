@@ -2,9 +2,18 @@
 import numpy as np
 
 
-def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp):
+def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_wall_initial, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp):
 
     # Se comprueba si el usuario ha introducido buenos valores
+
+    if dn <= 0 or dt <= 0:
+        raise ValueError("El paso espacial y el paso temporal deben ser positivos.")
+
+    if profundidad_1 <= 0 or profundidad_2 <= 0 or profundidad_3 <= 0:
+        raise ValueError("Las profundidades de las capas deben ser positivas.")
+
+    if rango_temp < 1:
+        raise ValueError("El rango de temperatura debe ser de al menos 1 grado.")
 
     if V_int <= 0 or A_int <= 0:
         raise ValueError("El volumen y el área deben ser positivos.")
@@ -44,7 +53,7 @@ def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k
 
     # Temperaturas iniciales
 
-    T = np.full(N, t_air_initial, dtype=float)
+    T = np.full(N, t_wall_initial, dtype=float)
     t_air = t_air_initial
 
     # Posiciones de las interfaces
@@ -92,15 +101,20 @@ def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k
 
         # Verificación de condiciones de confort térmico
 
-        if T_new[-2] > t_air_initial + rango_temp or T_new[-2] < t_air_initial - rango_temp:
-            return False
-
         q_int = h_int * A_int * (T_new[-1] - t_air)
 
         t_air_new = (
             t_air
             + dt * q_int / (rho_air * c_air * V_int)
         )
+
+        if (
+            T_new[-1] > t_air_initial + rango_temp
+            or T_new[-1] < t_air_initial - rango_temp
+            or t_air_new > t_air_initial + rango_temp
+            or t_air_new < t_air_initial - rango_temp
+        ):
+            return False
 
         # Actualización
 
