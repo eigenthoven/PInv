@@ -24,10 +24,14 @@ def optimizar(comb_cumplen, profundidad_1, profundidad_2, profundidad_3):
 
         peso = masa_e + masa_m + masa_i
 
+        precio_e = e['precio'] if 'precio' in e else e['Costo']
+        precio_m = m['precio'] if 'precio' in m else m['Costo']
+        precio_i = i['precio'] if 'precio' in i else i['Costo']
+
         precio = (
-            masa_e * float(e['Costo']) +
-            masa_m * float(m['Costo']) +
-            masa_i * float(i['Costo'])
+            masa_e * float(precio_e) +
+            masa_m * float(precio_m) +
+            masa_i * float(precio_i)
         )
 
         comb_metricas.append((e, m, i, precio, peso))
