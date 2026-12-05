@@ -65,6 +65,8 @@ pared_historial, aire_historial = solver_array.resolver_termica(
 
 t_inner = pared_historial[:, -1]
 
+# Ahora se determina si se quiere abrir la gráfica o calcular el RMSE (no se pueden ambas a la vez jejeje)
+
 funcion = input("Abrir la gráfica o calcular RMSE? (g/r): ")
 if funcion != "g" and funcion != "r":
     print("Opción no válida.")

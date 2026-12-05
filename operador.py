@@ -3,12 +3,6 @@ import math
 import optimizador
 import solver_boolean       
 
-INTERIOR_TRANQUILO = 3.0     
-EXTERIOR_SIN_VIENTO = 5.0
-BRISA = 8.0
-VIENTO_MODERADO = 22.0
-VIENTO_FUERTE = 33.0
-
 # Leer los datos
 
 with open('materiales.csv', 'r') as file:
@@ -42,8 +36,8 @@ for i in range(len(rows)):
 
 # Recopilación de datos necesarios para la optimización y establecimiento de la geometría
 
-h_extprov = float(input("Viento en exterior (elegir número): 1 (interior tranquilo) / 2 (exterior sin viento) / 3 (brisa) / 4 (viento moderado) / 5 (viento fuerte): "))
-h_intprov = float(input("Viento en interior (elegir número): 1 (interior tranquilo) / 2 (exterior sin viento) / 3 (brisa) / 4 (viento moderado) / 5 (viento fuerte): "))
+h_ext = float(input("Coeficiente de convección exterior: "))
+h_int = float(input("Coeficiente de convección interior: "))
 t_ext = float(input("Temperatura del entorno (en Kelvin): "))
 t_int = float(input("Temperatura de la capa interna (en Kelvin): "))
 tct = float(input("Tiempo de comfort térmico"))
@@ -51,33 +45,20 @@ rango_temp = float(input("Rango de variación para temperatura de comfort (míni
 if rango_temp < 1:
     print("El rango de variación debe ser de al menos 1 grado.")
     exit()
-profundidad_1 = 0.002
-profundidad_2 = 0.02
-profundidad_3 = 0.002
+profundidad_1 = float(input("Profundidad de la capa externa (en metros): "))
+profundidad_2 = float(input("Profundidad de la capa media (en metros): "))
+profundidad_3 = float(input("Profundidad de la capa interna (en metros): "))
+rho_air = 1.2
+c_air = 1005
+longitud = float(input("Longitud de la estructura (en metros): "))
+altura = float(input("Altura de la estructura (en metros): "))
+anchura = float(input("Anchura de la estructura (en metros): "))
+V_int = (longitud - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (altura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (anchura - 2*(profundidad_1 + profundidad_2 + profundidad_3))
+A_int = 2 * ((longitud - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (altura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) + (longitud - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (anchura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) + (altura - 2*(profundidad_1 + profundidad_2 + profundidad_3)) * (anchura - 2*(profundidad_1 + profundidad_2 + profundidad_3)))
+t_air_initial = float(input("Temperatura inicial del aire (en Kelvin): "))
 
 # Cálculo de los coeficientes convectivos
 
-if h_extprov == 1:
-    h_ext = INTERIOR_TRANQUILO
-elif h_extprov == 2:
-    h_ext = EXTERIOR_SIN_VIENTO
-elif h_extprov == 3:
-    h_ext = BRISA
-elif h_extprov == 4:
-    h_ext = VIENTO_MODERADO
-elif h_extprov == 5:
-    h_ext = VIENTO_FUERTE
-
-if h_intprov == 1:
-    h_int = INTERIOR_TRANQUILO
-elif h_intprov == 2:
-    h_int = EXTERIOR_SIN_VIENTO
-elif h_intprov == 3:
-    h_int = BRISA
-elif h_intprov == 4:
-    h_int = VIENTO_MODERADO
-elif h_intprov == 5:
-    h_int = VIENTO_FUERTE
 
 # Determinación de materiales que cumplen con el tct (tiempo de comfort térmico)
 
@@ -107,7 +88,7 @@ for i in interna:
 
             # Llamada al solver y determinación de cumplimiento con el tct
 
-            if solver_boolean.resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_int, it, rango_temp):
+            if solver_boolean.resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_air_initial, V_int, A_int, rho_air, c_air, it, rango_temp):
                 comb_cumplen.append((e, m, i))
 
 # Llamar a optimizador.py

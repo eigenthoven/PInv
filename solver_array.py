@@ -2,20 +2,9 @@
 import numpy as np
 
 
-def resolver_termica(
-    dn, dt,
-    profundidad_1, profundidad_2, profundidad_3,
-    k_1, k_2, k_3,
-    c_1, c_2, c_3,
-    rho_1, rho_2, rho_3,
-    h_ext, h_int,
-    t_ext, t_air_initial,
-    V_int, A_int,
-    rho_air, c_air,
-    it
-):
+def resolver_termica(dn, dt, profundidad_1, profundidad_2, profundidad_3, k_1, k_2, k_3, c_1, c_2, c_3, rho_1, rho_2, rho_3, h_ext, h_int, t_ext, t_air_initial, V_int, A_int, rho_air, c_air, it):
 
-    # Comprobación de parámetros
+    # Se comprueba si el usuario ha introducido buenos valores
 
     if V_int <= 0 or A_int <= 0:
         raise ValueError("El volumen y el área deben ser positivos.")
@@ -28,15 +17,12 @@ def resolver_termica(
     alpha_1 = k_1 / (c_1 * rho_1)
     alpha_2 = k_2 / (c_2 * rho_2)
     alpha_3 = k_3 / (c_3 * rho_3)
-
     profundidad = profundidad_1 + profundidad_2 + profundidad_3
-
     N = int(profundidad / dn) + 1
 
     # Se utiliza el espaciado real de la malla
 
     dx = profundidad / (N - 1)
-
     r_1 = dt * alpha_1 / dx**2
     r_2 = dt * alpha_2 / dx**2
     r_3 = dt * alpha_3 / dx**2
@@ -69,19 +55,19 @@ def resolver_termica(
     interfaz_1 = profundidad_1 / dx
     interfaz_2 = (profundidad_1 + profundidad_2) / dx
 
-    # Evolución temporal
+    # Evolución temporal de las temperaturas
 
     for _ in range(it):
 
         T_new = T.copy()
 
-        # Condición de Robin exterior
+        # Condición de Robin(hood) exterior
 
         T_new[0] = (
             (k_1 / dx) * T[1] + h_ext * t_ext
         ) / (k_1 / dx + h_ext)
 
-        # Condición de Robin interior:
+        # Se aplica la condición de Robin interior:
         # utiliza la temperatura actual del aire
 
         T_new[-1] = (
@@ -93,39 +79,19 @@ def resolver_termica(
         for j in range(1, N - 1):
 
             if j < interfaz_1:
-                T_new[j] = (
-                    T[j] + r_1 * (
-                        T[j + 1] - 2 * T[j] + T[j - 1]
-                    )
-                )
+                T_new[j] = (T[j] + r_1 * (T[j + 1] - 2 * T[j] + T[j - 1]))
 
             elif j == round(interfaz_1):
-                T_new[j] = (
-                    k_1 * T[j - 1] + k_2 * T[j + 1]
-                ) / (k_1 + k_2)
+                T_new[j] = (k_1 * T[j - 1] + k_2 * T[j + 1]) / (k_1 + k_2)
 
             elif j < interfaz_2:
-                T_new[j] = (
-                    T[j] + r_2 * (
-                        T[j + 1] - 2 * T[j] + T[j - 1]
-                    )
-                )
+                T_new[j] = (T[j] + r_2 * (T[j + 1] - 2 * T[j] + T[j - 1]))
 
             elif j == round(interfaz_2):
-                T_new[j] = (
-                    k_2 * T[j - 1] + k_3 * T[j + 1]
-                ) / (k_2 + k_3)
+                T_new[j] = (k_2 * T[j - 1] + k_3 * T[j + 1]) / (k_2 + k_3)
 
             else:
-                T_new[j] = (
-                    T[j] + r_3 * (
-                        T[j + 1] - 2 * T[j] + T[j - 1]
-                    )
-                )
-
-        # Balance energético del aire interior.
-        # El flujo hacia el aire se calcula mediante
-        # la temperatura de la superficie interior.
+                T_new[j] = (T[j] + r_3 * (T[j + 1] - 2 * T[j] + T[j - 1]))
 
         q_int = h_int * A_int * (T_new[-1] - t_air)
 
