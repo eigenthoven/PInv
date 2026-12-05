@@ -33,12 +33,7 @@ with open(archivo, "r", encoding="utf-8") as r:
         if cleaned:
             experimental.append([float(x) for x in cleaned.split()])
 
-if not experimental:
-    raise ValueError("El archivo experimental está vacío.")
-
 # Temperatura inicial aproximada del aire:
-# se utiliza la primera lectura del sensor seleccionado.
-# Es una aproximación, ya que el sensor mide la pared.
 
 t_air_initial = experimental[0][n_sensor]
 
@@ -94,4 +89,14 @@ plt.ylabel("Temperatura (°C)")
 plt.title("Evolución de la temperatura del aire interior")
 plt.legend()
 plt.grid(True)
-plt.show()
+
+funcion = input("Abrir la gráfica o calcular RMSE? (g/r): ")
+if function != "g" and function != "r":
+    print("Opción no válida.")
+    exit()
+else:
+    if function == "g":
+        plt.show
+    else:
+        rmse = np.sqrt((np.array(experimental_specific) - np.array(t_inner)) ** 2).mean()
+        print(f"RMSE: {rmse:.4f} °C")
